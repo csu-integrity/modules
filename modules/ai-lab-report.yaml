@@ -1,0 +1,650 @@
+# ============================================================
+# MODULE: Navigating AI: Your Choices Matter (the Chem 101 lab report)
+#
+# This file is the whole module. The player reads it and builds
+# every screen from it. To fix a typo, edit the words and save.
+#
+# Rules of thumb:
+#  - Indentation matters. Use spaces, never tabs.
+#  - A line ending in "|" starts a block of text. Everything
+#    indented below it is part of that text. Leave a blank line
+#    between paragraphs.
+#  - Every "next:" must match the name of a scene below.
+#  - Scene names (like ai_explain) are never shown to students.
+#    Don't rename one without updating every "next:" that uses it.
+#  - **double asterisks** make text bold where noted.
+# ============================================================
+
+title: "Navigating AI: Your Choices Matter"
+description: A branching scenario about a Chem 101 student, a lab report due at 8 AM, and an open AI chat window.
+requiredPaths: 2
+minutes: 15
+startScene: start
+landing:
+  heading: Welcome, Rams.
+  intro: |-
+    AI tools are everywhere, and they can be genuinely useful for learning. But knowing when and how to use them responsibly is a skill that matters, both at CSU and beyond.
+
+    This module puts you in the middle of a realistic scenario and asks you to make decisions. There are no trick questions and no gotchas, just the kinds of choices you'll actually face as a student.
+  outcomes:
+    - Recognize when AI use crosses from learning support into academic misconduct.
+    - Understand the importance of checking your instructor's expectations before using AI on graded work.
+    - See why transparency about AI use matters, even when the boundaries feel unclear.
+  howItWorks: |-
+    You'll step into the shoes of a student facing decisions about AI use on a chemistry lab report. At each point in the story, you'll choose what to do, and your choices shape what happens next.
+
+    You'll need to **complete at least two different paths** through the scenario to finish the module. Each path takes about 5 minutes.
+
+    When you're done, you'll submit a short completion form and download a receipt to turn in to your instructor.
+  startButton: Begin the Scenario
+courseStatement:
+  button: Chem 101 Course AI Statement
+  heading: "From the Chem 101 Syllabus: Academic Integrity and AI"
+  text: |-
+    Students may use AI tools to support their understanding of course concepts (e.g., asking for explanations, generating practice problems).
+
+    However, AI may not be used to generate any portion of submitted lab reports, including drafts. Lab reports must represent your own analysis and writing.
+
+    If you are unsure whether a specific use of AI is acceptable, ask me before the assignment is due.
+screens:
+  ai_chat:
+    assistantName: ChatGPT
+  canvas_syllabus:
+    breadcrumb: Dashboard / CHEM 101 / Syllabus
+    term: CHEM 101 · Spring 2026
+    title: "General Chemistry: Syllabus"
+    sections:
+      - heading: Course Description
+        text: A foundational course in general chemistry. Topics include stoichiometry, atomic structure, bonding, and reaction kinetics. Laboratory component meets weekly.
+      - heading: Grading
+        text: Lab reports (30%), midterms (35%), final exam (25%), participation (10%). Late lab reports lose one letter grade per 24 hours.
+      - heading: Office Hours
+        text: "Dr. Rivers: Wednesdays 2-4 PM, CH 312. Appointments available on request."
+    prompt: Looking for the AI policy?
+    button: Jump to Academic Integrity section →
+    policyHeading: Academic Integrity and AI
+    policy:
+      - text: Students may use AI tools to support their understanding of course concepts (e.g., asking for explanations, generating practice problems).
+      - text: However, AI may not be used to generate any portion of submitted lab reports, including drafts. Lab reports must represent your own analysis and writing.
+        highlight: true
+      - text: If you are unsure whether a specific use of AI is acceptable, ask me before the assignment is due.
+  graded_return:
+    courseLabel: CHEM 101 · Lab 4
+    preview:
+      - heading: Abstract
+        text: This experiment determined the concentration of an unknown hydrochloric acid solution via titration with a standardized sodium hydroxide solution. Triplicate trials yielded reproducible endpoints, and the calculated molarity was within expected experimental error.
+      - heading: Results
+        text: The mean titrant volume across three trials was 24.89 ± 0.02 mL. The pH curve exhibited the expected sigmoidal profile characteristic of a strong acid-strong base...
+wrapUp:
+  eyebrow: The Vantage Point
+  heading: What You've Learned
+  takeawaysHeading: Three Things to Carry Forward
+  takeaways:
+    - title: Know your instructor's expectations.
+      tone: open
+      text: Every course is different. What's acceptable in one class may be misconduct in another. The syllabus is your first stop, and when it's ambiguous, asking your instructor is always the right move.
+    - title: Be transparent about your AI use.
+      tone: caution
+      text: Transparency works best before the decision, not after. When you're unsure, asking first builds trust. Disclosing after the fact is better than hiding it, but it doesn't undo a violation.
+    - title: The line drifts if you don't watch it.
+      tone: neutral
+      text: Most integrity issues don't start with a dramatic decision to cheat. They start with small compromises that build momentum. The skill isn't willpower. It's recognizing the first decision point and pausing there.
+  closing: |-
+    AI isn't going away, and the questions it raises about integrity are only going to get more complex. You don't need to have all the answers right now. What you need is the instinct to pause, check, and be honest, even when it's inconvenient.
+
+    That instinct is a skill. You just practiced it. Take it with you.
+scenes:
+  start:
+    scene: Sunday Night
+    time: night
+    context: Chem 101 is a large lecture course. Your lab section meets separately and is taught and graded by a graduate teaching assistant. TAs are instructors. They assign grades, provide feedback, and are responsible for upholding the same academic integrity expectations as any other course instructor. Dr. Rivers is the course instructor of record and sets course policy, but your TA is the instructor you work with in lab.
+    text: |-
+      It's 10:47 PM on a Sunday. You have a Chem 101 lab report due tomorrow at 8 AM. The report covers a titration experiment you ran last Thursday. You have your raw data, but you haven't started writing it up yet.
+
+      You also have a calculus problem set due at noon tomorrow that you haven't touched.
+
+      You open your laptop. Your roommate left a tab open to ChatGPT. The cursor blinks at you.
+    choices:
+      - text: Close the tab. Start writing your lab report from scratch.
+        next: write_yourself
+      - text: Ask the AI to explain the titration concept so you understand it better before writing.
+        next: ai_explain
+      - text: Paste your raw data into the AI and ask it to write the results section.
+        next: ai_write_results
+  write_yourself:
+    scene: Sunday Night - 11:15 PM
+    time: night
+    simulation:
+      type: text_message
+      contactName: Alex from Lab
+      setupText: |-
+        You close ChatGPT and open a blank doc. It's slow going. You keep second-guessing your understanding of the equivalence point, and your error analysis feels shaky.
+
+        By midnight you have a rough draft of the results section. It's not great, but it's yours. You still need the discussion section and the conclusion.
+
+        Your phone buzzes.
+      incomingMessages:
+        - this report is killing me 😩
+        - you think Dr. Rivers would care if we used AI to clean up our writing?
+        - i mean it's not even her grading it anyway. it's just the TA lol
+      replies:
+        - text: Honestly not sure. I'm going to just submit what I've got.
+          response: respect. good luck.
+          next: submit_own_work
+        - text: Good question. I'm going to check the syllabus real quick.
+          response: smart. lmk what it says
+          next: check_syllabus
+        - text: Yeah I bet it's fine as long as the data is ours, right?
+          response: that's what i was thinking. ok cool
+          next: assume_fine
+        - text: Actually it doesn't matter. TAs are instructors too. The policy is the policy.
+          response: ok ok fair point. good luck lol
+          next: correct_ta_reasoning
+  correct_ta_reasoning:
+    scene: Monday - 7:45 AM
+    time: morning
+    trail: open
+    trailNote: The rationalization that a TA-led section is somehow lower stakes is a common one, but it doesn't hold up. TAs teach, they grade, and they are responsible for upholding the same integrity expectations as any other instructor. Acting on that assumption can lead to the same consequences as any other integrity violation.
+    simulation:
+      type: graded_return
+      setupText: You push back on the rationalization and get back to your report. It's slow going, but every word is yours. You submit at 7:45 AM.
+      grade: B+
+      studentName: "Lab Report: Acid-Base Titration"
+      instructorComment: |-
+        Solid work. Your discussion of the indicator endpoint vs. equivalence point shows real understanding. See me in lab next week about your error propagation.
+
+        - TA
+      closingText: Your friend who used AI to polish their writing? They'll be explaining their own reasoning to the TA next week. That conversation won't go smoothly.
+    ending: good
+    label: Corrected a peer's TA-led section rationalization
+    reflection: |-
+      You named something important in that text exchange. TAs are not a gray area or a lower-stakes context. They are instructors who teach, grade, and are responsible for the same integrity standards as any faculty member. The policy doesn't change based on who is in the room.
+
+      The instinct to correct that reasoning, rather than go along with it, is exactly the kind of judgment this module is about building.
+  ai_explain:
+    scene: Sunday Night - 11:00 PM
+    time: night
+    trail: open
+    trailNote: Using AI to understand a concept is on the Trail Open path. It's a learning tool, like a tutor who's available at 11 PM.
+    simulation:
+      type: ai_chat
+      userPrompt: Can you explain what happens at the equivalence point in an acid-base titration and why the pH changes rapidly there?
+      aiResponse: |-
+        Great question. The equivalence point in an acid-base titration is the moment when the moles of acid added equal the moles of base present (or vice versa). At this point, the reaction between the acid and base is stoichiometrically complete.
+
+        Here's why the pH changes so rapidly there:
+
+        Before the equivalence point, you're adding titrant to a solution that contains a buffer system (weak acid and its conjugate base, or vice versa). Buffers resist pH changes, so small additions of titrant produce small pH changes.
+
+        At the equivalence point, the buffering capacity is exhausted. Now even tiny additions of titrant dramatically shift the pH because there's nothing to neutralize them.
+
+        One subtlety worth noting: the equivalence point is not the same as the endpoint. The endpoint is when your indicator changes color, which is an observable signal that you've approached the equivalence point. A well-chosen indicator makes these very close, but they are distinct concepts.
+      transitionText: |-
+        Something clicks. You realize you'd been confusing the equivalence point with the endpoint, which explains why part of your data looked off. It jogs your memory and you remember how it was discussed in class.
+
+        You feel more confident about your results now. But you still have to write the whole report, and it's getting late.
+
+        You glance at the chat window. You could ask it to do more than explain.
+    choices:
+      - text: Good. Now write the report yourself, using your better understanding.
+        next: write_after_learning
+      - text: Ask the AI to help you outline the discussion section.
+        next: ai_outline
+      - text: Ask the AI to write a draft of the discussion section that you'll edit.
+        next: ai_draft_discussion
+  ai_draft_discussion:
+    scene: Sunday Night - 11:15 PM
+    time: night
+    trail: closed
+    trailNote: This is Trail Closed territory. Even though your intent is to edit the draft, asking AI to write a discussion section for your specific assignment is asking it to do the analytical work the assignment is designed to teach.
+    simulation:
+      type: ai_chat
+      userPrompt: "Write a draft discussion section for a Chem 101 titration lab report. Here are my results: titrated 25.00 mL of 0.1 M HCl with 0.1 M NaOH, equivalence point at 24.87 mL, indicator phenolphthalein."
+      aiResponse: |-
+        Discussion
+
+        The titration of 25.00 mL of 0.1 M HCl with 0.1 M NaOH yielded an equivalence point at 24.87 mL of titrant, closely matching the theoretical value of 25.00 mL. The 0.52% deviation from the expected volume falls well within acceptable experimental error and suggests reliable technique throughout the procedure.
+
+        The use of phenolphthalein as an indicator was appropriate given the strong acid-strong base system, which produces a sharp pH transition near 7. Phenolphthalein's transition range (pH 8.2 to 10.0) lies just above neutrality, ensuring the color change occurs very close to the true equivalence point. This accounts for the small positive deviation observed: the indicator change point typically registers slightly past the true equivalence point.
+
+        Potential sources of error include parallax during burette readings, incomplete rinsing of glassware, and the subjective nature of detecting the first persistent pink color. Future iterations could incorporate a pH probe for more precise endpoint detection.
+
+        These results reinforce the reliability of acid-base titration as a quantitative analytical method, particularly when paired with an appropriately chosen indicator for the acid-base strength profile under investigation.
+      transitionText: |-
+        In a few seconds, you have a full discussion section. It connects your data to theoretical predictions, identifies sources of error, and even suggests implications. You tell yourself you'll rewrite it in your own words. This is just a starting point.
+
+        But look at what just happened. The AI organized your argument, identified what matters in your data, and decided what your results mean. The analytical thinking, the part Dr. Rivers is actually grading, already happened. And it wasn't you who did it.
+
+        You might be thinking: isn't this like looking at a model essay to understand what's expected? It's not, and the difference matters. A model essay shows you what good work looks like on a different problem, written by a student who actually wrestled with the material. It also helps you understand your professor's specific expectations: what they value, how they want arguments structured, what level of analysis they're looking for. An AI draft of your specific assignment can't do either of those things. It's not a parallel problem to learn from. It's a finished product to copy. And the model it produces is essentially a guess at your professor's expectations, not an informed example of them. The temptation to keep most of it, changing a few words here and there, is stronger than almost anyone admits.
+
+        Whether you edit it lightly or rewrite it substantially, the structure and reasoning underneath are the AI's, not yours. That's the line.
+    choices:
+      - text: Delete the draft. Write your own discussion from scratch.
+        next: write_after_learning
+      - text: It's already here. Just edit it a little and submit it.
+        next: disguise_ai_work
+  ai_write_results:
+    scene: Sunday Night - 11:05 PM
+    time: night
+    trail: closed
+    trailNote: You just entered Trail Closed territory. Submitting AI-generated work as your own is academic misconduct, even if the data is yours.
+    simulation:
+      type: ai_chat
+      userPrompt: "Write the results section for a Chem 101 lab report based on this titration data: initial burette reading 0.12 mL, final 24.99 mL, trial 2 final 25.03 mL, trial 3 final 25.01 mL. 25.00 mL of 0.1 M HCl, titrant 0.1 M NaOH. Indicator: phenolphthalein."
+      aiResponse: |-
+        Results
+
+        The titration of 25.00 mL aliquots of 0.1 M hydrochloric acid with 0.1 M sodium hydroxide was performed in triplicate. Burette readings yielded titrant volumes of 24.87 mL, 24.91 mL, and 24.89 mL, for a mean of 24.89 mL (± 0.02 mL, one standard deviation). Phenolphthalein was used as the indicator, with the endpoint identified as the first persistent faint pink color.
+
+        The pH curve exhibited the expected sigmoidal profile characteristic of a strong acid-strong base titration, with a steep inflection near the equivalence point and an equivalence pH of approximately 7.0. Prior to the equivalence point, pH rose gradually as the hydroxide neutralized the bulk of the acid. Within approximately 0.5 mL of the equivalence point, the pH shifted by more than three units, consistent with theoretical expectations for this system.
+
+        The calculated molarity of HCl, using the averaged titrant volume, was 0.0996 M, representing a 0.4% deviation from the stated concentration. Data have been reported to the appropriate number of significant figures as determined by burette precision.
+      transitionText: |-
+        In about 15 seconds, the AI produces a polished results section, complete with observations about the pH curve inflection point and a discussion of your indicator's color change. It even formats the significant figures correctly.
+
+        It's better than what you would have written. That's the problem.
+
+        You look at it. Some of the phrasing is clearly not how you write. But you could edit it a little, change some words around...
+    choices:
+      - text: Copy it into your report and change a few sentences to sound more like you.
+        next: disguise_ai_work
+      - text: Stop. Delete the output and start writing your own results section.
+        next: pull_back
+      - text: Keep the AI version but add a note to Dr. Rivers explaining you used AI assistance.
+        next: disclose_after
+  submit_own_work:
+    scene: Monday - 7:45 AM
+    time: morning
+    simulation:
+      type: graded_return
+      setupText: You submit your report at 7:45 AM. It's not perfect. Your error analysis could be stronger and you're not thrilled with your conclusion. But every word is yours, every calculation is yours, every interpretation is yours.
+      grade: B+
+      studentName: "Lab Report: Acid-Base Titration"
+      instructorComment: |-
+        Solid work. Your discussion of the indicator endpoint vs. equivalence point shows real understanding. See me about your error propagation. I think you're closer than you realize.
+
+        - Dr. Rivers
+      closingText: Your friend who used AI to "clean up" their writing? They got an A-. But when Dr. Rivers asks them a question about their discussion section in lab the following week, they stumble. They can't explain their own reasoning, because it wasn't theirs.
+    ending: good
+    label: Wrote it yourself
+    reflection: |-
+      You did the harder thing. The grade was fine, and more importantly, you actually understand titration analysis now. That understanding compounds. It shows up in the next lab, the midterm, and eventually in whether you can do the work that your degree says you can do.
+
+      The B+ was real. That matters more than it might feel like at midnight.
+  check_syllabus:
+    scene: Sunday Night - 12:15 AM
+    time: night
+    trail: caution
+    trailNote: "You just did exactly the right thing. The trail map says: \"When in doubt, ask your guide.\" Checking the syllabus is the first step. If it's not clear there, emailing Dr. Rivers is the next one."
+    simulation:
+      type: canvas_syllabus
+      setupText: You pull up the Chem 101 syllabus on Canvas.
+      transitionText: |-
+        Clear enough. You text your friend: "Just checked. Rivers says no AI on lab reports, not even drafts. We gotta write it ourselves."
+
+        Your friend texts back: "ugh. ok thanks for checking."
+    choices:
+      - text: Finish writing the report yourself.
+        next: submit_own_work
+      - text: The syllabus says no AI for drafts... but what about just using it to check your grammar?
+        next: grammar_gray
+  assume_fine:
+    scene: Monday - 2:30 PM
+    time: afternoon
+    trail: caution
+    trailNote: The Caution zone exists precisely because "I bet it's fine" is not the same as knowing it's fine. Different instructors have different expectations, and that's the whole point of checking.
+    simulation:
+      type: email_inbox
+      setupText: |-
+        You and your friend both use AI to polish your writing. You submit the report Monday morning feeling pretty good about it.
+
+        That afternoon, an email notification pops up.
+      email:
+        from: Dr. Rivers
+        fromAddress: e.rivers@colostate.edu
+        subject: "Chem 101 Lab Report: Office Hours Request"
+        time: 2:34 PM
+        body: |-
+          Hi,
+
+          I'm reaching out to a few students whose lab reports flagged some concerns. I'd like to meet with you during office hours this week to discuss your report. Please bring your notes, data, and any drafts.
+
+          My office hours this week are Wednesday 2-4 PM in CH 312.
+
+          - Dr. Rivers
+      transitionText: |-
+        Your stomach drops. You don't have drafts. You wrote directly into the final document, and some of that writing was AI-assisted.
+
+        You check the syllabus for the first time. Under Academic Integrity, it clearly says AI may not be used to generate any portion of submitted lab reports.
+    choices:
+      - text: Go to office hours and be honest about what happened.
+        next: honest_meeting
+      - text: Go to office hours and say you didn't use AI.
+        next: lie_meeting
+  write_after_learning:
+    scene: Monday - 7:30 AM
+    time: morning
+    simulation:
+      type: graded_return
+      setupText: |-
+        You write the report yourself. The AI explanation helped you genuinely understand the chemistry, and that understanding shows in your writing. Your discussion section connects your results to the underlying theory in a way you couldn't have done before.
+
+        You submit at 7:30 AM, exhausted but confident.
+      grade: A-
+      studentName: "Lab Report: Acid-Base Titration"
+      instructorComment: |-
+        Excellent discussion of the equivalence point chemistry. You clearly understand what's happening at the molecular level.
+
+        - Dr. Rivers
+    ending: good
+    label: Used AI to learn, then wrote it yourself
+    reflection: |-
+      You used AI exactly the way it works best: as a learning tool. You didn't outsource your thinking; you used the AI to fill a gap in your understanding, and then you did the work yourself.
+
+      This is what the Trail Open path looks like in practice. The AI was a tutor, not a ghostwriter. The understanding you built is yours to keep.
+  ai_outline:
+    scene: Sunday Night - 11:30 PM
+    time: night
+    trail: caution
+    trailNote: You've stepped into the Caution zone. Using AI to outline your argument for a graded assignment. Is that okay? It depends on what Dr. Rivers's policy says.
+    text: |-
+      You type: "Help me outline a discussion section for a titration lab report. Here are my key findings..."
+
+      The AI suggests a logical structure: start with whether your results matched theoretical expectations, then address sources of error, then connect to the broader significance of acid-base analysis.
+
+      It's helpful. It's basically what a TA would tell you in office hours. But it's also doing some of your analytical thinking for you. Organizing your argument is part of the assignment.
+
+      You realize you don't actually know if Dr. Rivers considers this acceptable.
+    choices:
+      - text: Check the syllabus for Dr. Rivers's AI policy before going further.
+        next: check_syllabus_outline
+      - text: It's just an outline. Use it and write the actual content yourself.
+        next: use_outline_anyway
+  check_syllabus_outline:
+    scene: Sunday Night - 11:40 PM
+    time: night
+    simulation:
+      type: canvas_syllabus
+      setupText: You pull up the syllabus.
+      transitionText: |-
+        An outline isn't a draft, exactly. But "your own analysis": does organizing your argument count as analysis?
+
+        You could email Dr. Rivers, but it's midnight on a Sunday. The report is due in eight hours.
+    choices:
+      - text: It's ambiguous. Set the outline aside and organize your discussion yourself.
+        next: write_after_learning
+      - text: Email Dr. Rivers now explaining you used AI for a concept explanation and asking about outlines. Submit what you can by 8 AM.
+        next: email_professor
+  email_professor:
+    scene: Monday - 9:15 AM
+    time: morning
+    simulation:
+      type: email_inbox
+      setupText: You email Dr. Rivers at 12:03 AM.
+      sentEmail:
+        to: Dr. Rivers
+        toAddress: e.rivers@colostate.edu
+        subject: "Chem 101 Lab Report: Quick Question About AI Policy"
+        time: 12:03 AM
+        body: |-
+          Dr. Rivers,
+
+          I used ChatGPT tonight to help me understand the equivalence point concept for our titration lab, which was really helpful. I also started to ask it to help me outline my discussion section, but then I realized I wasn't sure if that crosses the line in your AI policy.
+
+          I set the outline aside and wrote my own, but I wanted to be transparent about the process. I'm submitting my report by 8 AM as planned.
+
+          Thank you,
+          [Your Name]
+      email:
+        from: Dr. Rivers
+        fromAddress: e.rivers@colostate.edu
+        subject: "Re: Chem 101 Lab Report: Quick Question About AI Policy"
+        time: 9:12 AM
+        body: |-
+          Thank you for your honesty. This is exactly the kind of transparency I hope for.
+
+          Using AI to understand concepts is fine. You were right to pause on the outline; I do consider the organization of the discussion to be part of your analytical work.
+
+          Your report looks good. Full marks for integrity.
+
+          - Dr. Rivers
+    ending: good
+    label: Emailed your professor about a gray area
+    reflection: |-
+      This took courage. You could have just used the outline and never said anything. Instead, you chose transparency, the second pillar of CSU's approach to AI.
+
+      Notice what happened: being honest didn't get you in trouble. It built trust with your instructor and gave you clarity about the boundaries for future assignments. Most faculty would rather have this conversation than discover a problem after the fact.
+  use_outline_anyway:
+    scene: Monday - Week 3
+    time: afternoon
+    trail: caution
+    trailNote: "You decided for yourself that it was fine without checking. That's the core risk in the Caution zone: assuming you know the boundary when you haven't confirmed it."
+    text: |-
+      You use the AI's outline and write the content yourself. The report comes together quickly. You submit it and get a solid A-.
+
+      Three weeks later, in a different assignment, you use AI to outline again. And this time, you also let it suggest some phrasing for your error analysis. And the next time, a little more.
+
+      The line you thought was clear, "I'm just using it for structure, the words are mine," has been moving quietly. You're not sure anymore where your thinking ends and the AI's begins.
+
+      One day a classmate asks you to explain your approach to error propagation from a previous lab. You realize you can't. You wrote the words, but the analytical structure underneath them came from somewhere else. The final is looming and you begin to worry.
+    ending: mixed
+    label: Used the outline without checking
+    reflection: |-
+      This is how the line moves. It rarely jumps. It drifts. Each small compromise makes the next one feel more normal.
+
+      The issue isn't that using an outline is the worst thing a student could do. It's that without checking the policy and without being transparent, you set yourself up for a pattern where the AI's contribution grows and your learning quietly shrinks.
+
+      The Caution zone isn't about rigid rules. It's about pausing to ask, both your instructor and yourself, before you proceed.
+  disguise_ai_work:
+    scene: Monday - 3:00 PM
+    time: afternoon
+    trail: closed
+    trailNote: Changing a few sentences doesn't change what happened. This is still submitting AI-generated work as your own, and now you're actively concealing it.
+    text: |-
+      You spend twenty minutes swapping out words and rearranging sentences so it sounds more like you. You submit the report at 1 AM and go to sleep.
+
+      Monday afternoon, Dr. Rivers emails you: she'd like to meet during office hours. She mentions that your results section reads differently from your previous work and she has some questions.
+
+      You feel sick. You have two options.
+    choices:
+      - text: Go to office hours and tell her the truth.
+        next: honest_meeting_after_disguise
+      - text: Go to office hours and maintain that you wrote it yourself.
+        next: lie_meeting
+  pull_back:
+    scene: Sunday Night - 11:30 PM
+    time: night
+    text: |-
+      You delete the AI output. For a moment, looking at your blank results section, that feels like a terrible decision. You just erased something polished and replaced it with nothing.
+
+      But you start writing. It's slower. Your phrasing is clunkier. You have to actually look at your data and think about what it means.
+
+      By 1 AM, you have a results section. It's not as smooth as the AI version. But as you wrote it, you noticed something in your data you'd missed before: a slight anomaly in your third trial that might indicate contamination. You write that up in your discussion section. The AI hadn't mentioned it because the AI didn't run the experiment. You did.
+    choices:
+      - text: Finish the report and submit it.
+        next: submit_after_pullback
+  submit_after_pullback:
+    scene: Monday - 7:50 AM
+    time: morning
+    simulation:
+      type: graded_return
+      setupText: You submit at 7:50 AM, ten minutes to spare. You're exhausted.
+      grade: B+
+      studentName: "Lab Report: Acid-Base Titration"
+      instructorComment: |-
+        Good catch on the possible contamination in trial 3. That kind of critical observation is what separates strong scientists from people who just process data. Let's discuss your error analysis. I think you can push this further.
+
+        - Dr. Rivers
+      closingText: The AI version wouldn't have caught the contamination. It couldn't have. It wasn't there when the pipette slipped.
+    ending: good
+    label: Pulled back from AI and wrote your own
+    reflection: |-
+      You almost crossed the line, and you pulled yourself back. That matters.
+
+      Notice what happened when you did the work yourself: you engaged with your data deeply enough to notice something the AI missed. That contamination observation came from being the person who actually ran the experiment and actually thought about what the numbers meant.
+
+      The AI can process data. It can't do science. That's still your job.
+  disclose_after:
+    scene: Monday - 10:00 AM
+    time: morning
+    trail: caution
+    trailNote: Transparency is one of CSU's two core principles, so the instinct to disclose is good. But disclosing after the fact doesn't undo a policy violation if the syllabus prohibits AI use on lab reports.
+    simulation:
+      type: email_inbox
+      setupText: |-
+        You submit the report with the AI-generated results section and a note: "I want to be transparent that I used ChatGPT to help draft the results section of this report. The data and analysis are mine, but the writing was AI-assisted."
+
+        Monday morning, an email arrives.
+      email:
+        from: Dr. Rivers
+        fromAddress: e.rivers@colostate.edu
+        subject: "Re: Chem 101 Lab Report Submission"
+        time: 10:02 AM
+        body: |-
+          Thank you for being honest. I genuinely appreciate that, and it will be taken into consideration.
+
+          However, the syllabus states that AI may not be used to generate any portion of submitted lab reports. I need to flag this as a potential academic integrity issue per university policy.
+
+          Let's meet to discuss next steps. My office hours this week are Wednesday 2-4 PM in CH 312.
+
+          - Dr. Rivers
+      transitionText: Transparency was the right instinct. But it came after the decision, not before.
+    choices:
+      - text: Continue to the meeting.
+        next: resolution_disclosed
+  resolution_disclosed:
+    scene: Wednesday - Office Hours
+    time: lateafternoon
+    text: |-
+      Dr. Rivers is fair. She acknowledges your honesty and says it counts for something. Many students in this situation aren't transparent. But she also can't ignore the policy. You receive a zero on the lab report and a report is submitted to the conduct office. However, because you were transparent, Dr. Rivers submits it for documentation purposes only. If you don't commit academic misconduct again while at CSU, the report never sees the light of day.
+
+      It's not ideal, but it could have been worse. It's the start of a hard, but important lesson.
+    ending: mixed
+    label: Disclosed AI use after submitting
+    reflection: |-
+      Transparency matters, and you showed it. That's real, and it likely influenced how this was handled.
+
+      But transparency works best before the decision, not after. The two-part framework (know your instructor's expectations and be transparent about your use) has an order to it. Know the expectations first. Then you're being transparent within a framework you understand, rather than disclosing a violation you've already committed.
+
+      The zero on one lab report isn't the end of the world. The lesson about when to check is worth more than the points.
+  honest_meeting:
+    scene: Wednesday - Office Hours
+    time: lateafternoon
+    text: |-
+      You go to Dr. Rivers's office and tell her the truth: you used AI to polish your writing without checking the syllabus first.
+
+      She's disappointed but not angry. "I appreciate you being honest with me. A lot of students in your seat right now would not be." She explains that she has to report it per university policy, and you'll receive a zero on the report.
+
+      You complete the next lab report with a much clearer understanding of the boundaries. You get a B+. It feels earned. You made a hard but honest choice. And you salvaged your relationship with Dr. Rivers, who you will have for at least one more course.
+    ending: mixed
+    label: Were honest after assuming it was fine
+    reflection: |-
+      Two things are true at once here. You made a mistake by assuming instead of checking. And you handled the aftermath with integrity by being honest when it would have been easier, but ultimately more damaging, to lie.
+
+      Most academic integrity cases aren't about students trying to game the system. They're about students making a quick decision under pressure without pausing to check the expectations. That pause, that moment of "let me make sure this is okay," is the skill the Caution zone is trying to build.
+  lie_meeting:
+    scene: The Following Week
+    time: night
+    simulation:
+      type: email_inbox
+      setupText: |-
+        You go to office hours and tell Dr. Rivers you wrote everything yourself. She asks you to walk her through your analysis. You try, but some of the phrasing in your report uses terminology and structure you can't fully explain.
+
+        She doesn't accuse you of anything in the meeting. But the following week, a formal notification arrives.
+      formal: true
+      email:
+        from: Office of Student Conduct
+        fromAddress: conductservices@colostate.edu
+        subject: "NOTICE: Referral for Academic Misconduct Review"
+        time: 9:00 AM
+        body: |-
+          This letter is to inform you that a report has been submitted regarding a suspected violation of the CSU Academic Integrity Policy in Chem 101.
+
+          The report notes a discrepancy between your submitted written work and your verbal explanation during office hours, a significant shift in writing quality from your previous submissions, and that you denied the use of AI tools when asked directly by your instructor.
+
+          You are required to schedule a hearing with a university hearing officer within ten (10) business days. Failure to respond will result in a decision made in your absence.
+
+          Office of Student Conduct
+          Colorado State University
+      transitionText: |-
+        The incident results in a zero on the assignment and a hearing with a university hearing officer. At the hearing, you have a conversation with someone from the conduct office. They are pleasant and professional, but the whole experience is something you wish you had avoided. The hearing officer finds you responsible for academic misconduct and assigns sanctions. You didn't want to be here, but here you are. And, of course, it's awkward with your professor now.
+
+        That last part follows you. Not on a transcript, but in a relationship with a professor you'll have for two more semesters.
+    ending: bad
+    label: Denied using AI when asked
+    reflection: |-
+      This is the hardest ending, and it's worth being honest about why.
+
+      The original mistake, using AI without checking the policy, is something an instructor can work with. Students make that mistake, and when they're honest about it, there's a path forward that involves learning and usually some grace.
+
+      Lying about it closes that path. It transforms a policy question into a trust question. And once an instructor can't trust what a student says about their own work, every future interaction carries that weight.
+
+      If you find yourself in a situation where you've made a mistake, the research is clear: honesty leads to better outcomes almost every time, not just ethically, but practically.
+  honest_meeting_after_disguise:
+    scene: Wednesday - Office Hours
+    time: lateafternoon
+    text: |-
+      You sit down in Dr. Rivers's office and tell her the truth. All of it: the AI-generated results section, the attempts to disguise it, the panic.
+
+      She listens carefully. "Thank you for being honest now. I can tell this wasn't easy." She explains the consequences: a zero on the lab report and documenting the incident to the conduct office. But she also says something you don't expect: "The fact that you told me the truth today matters. It tells me you know the difference between a mistake and a pattern."
+
+      Your honesty with Dr. Rivers changed how she submitted the incident to the conduct office. Instead of having to attend a hearing and face severe consequences, you are told the office is keeping an unofficial record of the incident and your grading penalty will be the primary consequence. If you don't commit academic misconduct again, the record will never leave their system. You exhale. Not great, but you learned something important about choosing integrity under difficult conditions.
+    ending: mixed
+    label: Came clean after disguising AI work
+    reflection: |-
+      You went further down the wrong path than you needed to, but you found your way back to honesty. That's a solid start.
+
+      Notice the anatomy of this situation: it wasn't one big dramatic choice to cheat. It was a series of small decisions, each one making the next seem more reasonable. Paste the data. Read the output. Edit it a little. Submit it. That's how most integrity issues actually unfold, not with a plan, but with momentum.
+
+      The skill isn't willpower. It's recognizing the first decision point and pausing there.
+  grammar_gray:
+    scene: Monday - 1:00 AM
+    time: night
+    text: |-
+      You think about it. The syllabus says no AI for generating portions of lab reports, including drafts. But grammar checking isn't generating content, it's just cleaning up what you already wrote. Right?
+
+      Then again, where's the line between "fix my grammar" and "improve my writing"? If the AI restructures a sentence for clarity, is that editing or generating?
+
+      You could just use the spell-check built into your word processor and call it a night. Or you could paste your draft into an AI with a specific request.
+    choices:
+      - text: Just use spell-check. You know that's fine.
+        next: submit_own_work
+      - text: This is a gray area. Email Dr. Rivers tomorrow and ask for future reference.
+        next: email_grammar
+  email_grammar:
+    scene: Monday - After Class
+    time: morning
+    simulation:
+      type: email_inbox
+      setupText: You submit the report using only spell-check, then email Dr. Rivers.
+      sentEmail:
+        to: Dr. Rivers
+        toAddress: e.rivers@colostate.edu
+        subject: "Chem 101: Quick Question About Grammar Tools"
+        time: 2:15 PM
+        body: |-
+          Quick question for future reference: does your AI policy on lab reports include AI grammar-checking tools for proofreading?
+
+          I used regular spell-check this time but wanted to clarify the boundary for future assignments.
+
+          Thank you,
+          [Your Name]
+      email:
+        from: Dr. Rivers
+        fromAddress: e.rivers@colostate.edu
+        subject: "Re: Chem 101: Quick Question About Grammar Tools"
+        time: 4:48 PM
+        body: |-
+          Great question.
+
+          Standard spell-check is fine. I'd prefer you not use AI-based grammar tools on lab reports because in my experience, they tend to reshape the writing beyond just grammar.
+
+          But I'm going to add a clarification about this to the syllabus. Thank you for asking.
+
+          - Dr. Rivers
+    ending: good
+    label: Asked about grammar tools proactively
+    reflection: |-
+      You just did something that most students don't think to do: you asked about a gray area before it became a problem, and you helped your instructor improve their policy in the process.
+
+      This is what navigating the Caution zone actually looks like. It's not about memorizing rules. It's about developing the instinct to pause when you're unsure and ask before you act. That instinct serves you well beyond this class.

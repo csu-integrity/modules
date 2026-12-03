@@ -1,0 +1,12 @@
+# ============================================================
+# MODULE LIST
+# Modules listed here appear on the home page of this site.
+# A module works by its own link whether or not it's listed.
+# "id" must match the module's file name in the modules folder
+# (without .yaml).
+# ============================================================
+modules:
+  - id: ai-lab-report
+    title: "Navigating AI: Your Choices Matter"
+    description: A branching scenario about a Chem 101 student, a lab report due at 8 AM, and an open AI chat window.
+    minutes: 15

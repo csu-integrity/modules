@@ -1,0 +1,41 @@
+# ============================================================
+# SITE SETTINGS (shared by every module)
+# Edit the words after each colon. Keep the indentation.
+# ============================================================
+
+siteTitle: Learning Modules
+siteIntro: Short, interactive scenarios about academic integrity. Choose a module to begin.
+programLabel: CSU Academic Integrity Program
+footer: Colorado State University · Academic Integrity Program · TILT
+
+# Shown in the footer as "Questions or trouble with this module?"
+# Leave blank ("") to hide it.
+helpEmail: ""
+
+guideLink:
+  text: View the full NavigateAI guide →
+  url: https://tilt.colostate.edu/integrity/navigateai/
+
+# ------------------------------------------------------------
+# COMPLETION FORMS
+# Paste your Microsoft Forms pre-filled link between the quotes.
+# (See SETUP-GUIDE for how to make it.) The placeholder words
+# MODULE_NAME, ENDINGS_REACHED, PATHS_TAKEN, MINUTES_SPENT and
+# PATHS_COMPLETED in the link get replaced with each student's
+# results automatically.
+#
+# "default" is used by every module unless its link says otherwise.
+# Later, other forms can be added here (for example, one owned by
+# the conduct office) and chosen by adding &d=name to a module link.
+# ------------------------------------------------------------
+forms:
+  default: ""
+
+# ------------------------------------------------------------
+# TRAIL MAP (the pop-up students open from the "Trail Map" button)
+# ------------------------------------------------------------
+trailMap:
+  intro: "CSU's framework for navigating AI has two core principles: know your instructor's expectations, and be transparent about how you use AI."
+  open: Use AI to learn and explore concepts. Always okay.
+  caution: Check with your instructor before using AI on graded work. Every course is different.
+  closed: Submitting AI-generated work as your own or hiding your AI use. Always academic misconduct.
