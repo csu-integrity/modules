@@ -30,6 +30,17 @@ function Paras({ text, pStyle, lastStyle }) {
   ));
 }
 
+// True when the student's device asks for reduced motion.
+const prefersReducedMotion = () => {
+  try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; }
+};
+
+// Visually hidden but read by screen readers.
+const srOnly = {
+  position: "absolute", width: 1, height: 1, padding: 0, margin: -1,
+  overflow: "hidden", clip: "rect(0, 0, 0, 0)", whiteSpace: "nowrap", border: 0,
+};
+
 const cfg = (path, fallback) => {
   let v = CONFIG;
   for (const k of path.split(".")) v = v == null ? undefined : v[k];
@@ -241,19 +252,27 @@ function TrailForkIcon({ size = 18, color }) {
 // After streaming completes, the narrative text and choices appear.
 // ============================================================
 function AIChatSimulation({ data, onComplete }) {
-  const [streamedText, setStreamedText] = useState("");
-  const [streaming, setStreaming] = useState(true);
-  const [showCursor, setShowCursor] = useState(true);
+  const reduced = useRef(prefersReducedMotion()).current;
+  const [streamedText, setStreamedText] = useState(reduced ? data.aiResponse : "");
+  const [streaming, setStreaming] = useState(!reduced);
+  const [showCursor, setShowCursor] = useState(!reduced);
+  const doneRef = useRef(false);
 
   useEffect(() => {
+    if (reduced) {
+      doneRef.current = true;
+      if (onComplete) onComplete();
+      return;
+    }
     const full = data.aiResponse;
     // Vary speed: faster for most chars, slightly slower on sentence breaks
     let i = 0;
     let cancelled = false;
 
     function tick() {
-      if (cancelled) return;
+      if (cancelled || doneRef.current) return;
       if (i >= full.length) {
+        doneRef.current = true;
         setStreaming(false);
         setShowCursor(false);
         if (onComplete) onComplete();
@@ -283,6 +302,8 @@ function AIChatSimulation({ data, onComplete }) {
   }, [streaming]);
 
   const handleSkip = () => {
+    if (doneRef.current) return;
+    doneRef.current = true;
     setStreamedText(data.aiResponse);
     setStreaming(false);
     setShowCursor(false);
@@ -361,7 +382,8 @@ function AIChatSimulation({ data, onComplete }) {
             flex: 1,
             paddingTop: 2,
           }}>
-            {streamedText}
+            <span style={srOnly}>{(data.assistantName || "ChatGPT") + " responds: " + data.aiResponse}</span>
+            <span aria-hidden="true">{streamedText}</span>
             {streaming && (
               <span style={{
                 display: "inline-block",
@@ -371,7 +393,7 @@ function AIChatSimulation({ data, onComplete }) {
                 marginLeft: 2,
                 verticalAlign: "text-bottom",
                 opacity: showCursor ? 1 : 0,
-              }} />
+              }} aria-hidden="true" />
             )}
           </div>
         </div>
@@ -382,12 +404,13 @@ function AIChatSimulation({ data, onComplete }) {
             <button onClick={handleSkip} style={{
               background: "transparent",
               border: "none",
-              color: "#9a9a9a",
-              fontSize: 11,
+              color: "#b4b4b4",
+              fontSize: 13,
               fontFamily: SANS,
               cursor: "pointer",
               textDecoration: "underline",
-              padding: 4,
+              padding: "6px 8px",
+              minHeight: 24,
             }}>
               Skip animation
             </button>
@@ -410,7 +433,7 @@ function AIChatSimulation({ data, onComplete }) {
           border: "1px solid #3a3a3a",
           borderRadius: 20,
           padding: "8px 14px",
-          color: "#6a6a6a",
+          color: "#a3a3a3",
           fontSize: 13,
           fontFamily: SANS,
         }}>
@@ -440,33 +463,40 @@ function AIChatSimulation({ data, onComplete }) {
 // the friend responds before the scene resolves.
 // ============================================================
 function TextMessageSimulation({ data, onReply }) {
-  // Phase progression:
-  // 0: typing indicator 1
-  // 1: first message shown
-  // 2: typing indicator 2
-  // 3: second message shown, replies enabled
-  // 4: user replied, showing their bubble
-  // 5: typing indicator from friend
-  // 6: friend's response shown, "continue" button enabled
-  const [phase, setPhase] = useState(0);
+  // Stages: "incoming" (messages arriving) -> "choose" (replies shown)
+  // -> "sent" -> "typing" (friend typing) -> "done" (Continue shown)
+  const reduced = useRef(prefersReducedMotion()).current;
+  const total = (data.incomingMessages || []).length;
+  const [shown, setShown] = useState(reduced ? total : 0);
+  const [typing, setTyping] = useState(!reduced);
+  const [stage, setStage] = useState(reduced ? "choose" : "incoming");
   const [selectedReply, setSelectedReply] = useState(null);
+  const continueRef = useRef(null);
 
   useEffect(() => {
-    const schedule = [
-      { at: 600, to: 1 },   // first message appears
-      { at: 1500, to: 2 },  // typing indicator for 2nd
-      { at: 2600, to: 3 },  // second message appears, replies enabled
-    ];
-    const timers = schedule.map((s) => setTimeout(() => setPhase(s.to), s.at));
+    if (reduced) return;
+    const timers = [];
+    let t = 600;
+    for (let i = 0; i < total; i++) {
+      timers.push(setTimeout(() => { setShown(i + 1); setTyping(i + 1 < total); }, t));
+      t += 1100;
+    }
+    timers.push(setTimeout(() => { setTyping(false); setStage("choose"); }, Math.max(t - 600, 700)));
     return () => timers.forEach(clearTimeout);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  useEffect(() => {
+    if (stage === "done" && continueRef.current) continueRef.current.focus();
+  }, [stage]);
+
   const handleReplyTap = (reply, idx) => {
-    if (phase !== 3) return;
+    if (stage !== "choose") return;
     setSelectedReply(idx);
-    setPhase(4);
-    setTimeout(() => setPhase(5), 900);
-    setTimeout(() => setPhase(6), 2100);
+    if (reduced) { setStage("done"); return; }
+    setStage("sent");
+    setTimeout(() => setStage("typing"), 900);
+    setTimeout(() => setStage("done"), 2100);
   };
 
   const handleContinue = () => {
@@ -474,6 +504,8 @@ function TextMessageSimulation({ data, onReply }) {
     const r = data.replies[selectedReply];
     if (onReply) onReply(r.next);
   };
+
+  const phase = stage === "incoming" ? 1 : stage === "choose" ? 3 : stage === "sent" ? 4 : stage === "typing" ? 5 : 6;
 
   const incoming = data.incomingMessages || [];
   const replies = data.replies || [];
@@ -539,17 +571,11 @@ function TextMessageSimulation({ data, onReply }) {
         </div>
 
         {/* Messages area */}
-        <div style={{ padding: "18px 12px 14px", minHeight: 340 }}>
-          {/* First incoming message */}
-          {phase === 0 && <TypingIndicator />}
-          {phase >= 1 && (
-            <IncomingBubble text={incoming[0]} />
-          )}
-
-          {phase === 2 && <TypingIndicator />}
-          {phase >= 3 && incoming[1] && (
-            <IncomingBubble text={incoming[1]} />
-          )}
+        <div role="log" aria-live="polite" aria-label={`Text messages with ${data.contactName}`} style={{ padding: "18px 12px 14px", minHeight: 340 }}>
+          {incoming.slice(0, shown).map((m, i) => (
+            <IncomingBubble key={i} text={m} />
+          ))}
+          {stage === "incoming" && typing && <span aria-hidden="true"><TypingIndicator /></span>}
 
           {/* User's selected reply */}
           {phase >= 4 && selectedReply !== null && (
@@ -557,7 +583,7 @@ function TextMessageSimulation({ data, onReply }) {
           )}
 
           {/* Friend's typing after user replies */}
-          {phase === 5 && <TypingIndicator />}
+          {phase === 5 && <span aria-hidden="true"><TypingIndicator /></span>}
 
           {/* Friend's response */}
           {phase >= 6 && selectedReply !== null && (
@@ -572,18 +598,18 @@ function TextMessageSimulation({ data, onReply }) {
             padding: "10px 10px 14px",
             background: "#1c1c1e",
           }}>
-            <div style={{
-              color: "#8e8e93",
-              fontSize: 10,
+            <div id="reply-label" style={{
+              color: "#a1a1a6",
+              fontSize: 11,
               fontFamily: SANS,
               letterSpacing: "0.08em",
               textTransform: "uppercase",
               marginBottom: 8,
               textAlign: "center",
             }}>
-              Tap to reply
+              Choose a reply
             </div>
-            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            <div role="group" aria-labelledby="reply-label" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
               {replies.map((r, i) => (
                 <button
                   key={i}
@@ -619,10 +645,11 @@ function TextMessageSimulation({ data, onReply }) {
             background: "#1c1c1e",
           }}>
             <button
+              ref={continueRef}
               onClick={handleContinue}
               style={{
                 width: "100%",
-                background: "#0a84ff",
+                background: "#0a6fd6",
                 color: "white",
                 border: "none",
                 borderRadius: 18,
@@ -764,17 +791,17 @@ function CanvasSyllabusSimulation({ data = {}, onReveal }) {
       </div>
 
       <div style={{ background: "#f5f6f8", padding: "14px 20px", borderBottom: "1px solid #d0d5db" }}>
-        <div style={{ fontSize: 11, color: "#6e7a87", fontFamily: SANS, marginBottom: 2 }}>{data.term}</div>
+        <div style={{ fontSize: 12, color: "#56606b", fontFamily: SANS, marginBottom: 2 }}>{data.term}</div>
         <div style={{ fontSize: 18, fontWeight: 700, color: "#2d3b47", fontFamily: SANS }}>{data.title}</div>
       </div>
 
-      <div style={{
+      <div tabIndex={0} role="region" aria-label="Course syllabus" style={{
         padding: "20px 24px", fontFamily: SANS, color: "#3a4550",
         fontSize: 13.5, lineHeight: 1.6, maxHeight: 360, overflowY: "auto",
       }}>
         {sections.map((s, i) => (
-          <div key={i} style={{ opacity: 0.55, marginBottom: 14 }}>
-            <div style={{ fontWeight: 700, color: "#2d3b47", marginBottom: 4, fontSize: 14 }}>{s.heading}</div>
+          <div key={i} style={{ marginBottom: 14, color: "#5b6570" }}>
+            <div style={{ fontWeight: 700, color: "#4a5560", marginBottom: 4, fontSize: 14 }}>{s.heading}</div>
             <p style={{ margin: 0 }}>{s.text}</p>
           </div>
         ))}
@@ -784,11 +811,11 @@ function CanvasSyllabusSimulation({ data = {}, onReveal }) {
             margin: "18px 0", padding: "12px 14px", background: "#fff7ec",
             borderLeft: "3px solid #d4a84a", borderRadius: "0 6px 6px 0",
           }}>
-            <div style={{ fontSize: 12, color: "#6e7a87", marginBottom: 6 }}>{data.prompt || "Looking for the AI policy?"}</div>
+            <div style={{ fontSize: 13, color: "#56606b", marginBottom: 6 }}>{data.prompt || "Looking for the AI policy?"}</div>
             <button
               onClick={handleJump}
               style={{
-                background: "#0374b5", color: "white", border: "none", padding: "7px 14px",
+                background: "#0374b5", color: "white", border: "none", padding: "8px 14px", minHeight: 32,
                 borderRadius: 4, fontSize: 13, fontFamily: SANS, fontWeight: 600, cursor: "pointer",
               }}
             >
@@ -812,7 +839,7 @@ function CanvasSyllabusSimulation({ data = {}, onReveal }) {
             {data.policyHeading}
             {revealed && (
               <span style={{
-                background: "#d4a84a", color: "white", fontSize: 10, padding: "2px 7px",
+                background: "#d4a84a", color: "#2b2100", fontSize: 11, padding: "2px 7px",
                 borderRadius: 10, fontWeight: 700, letterSpacing: "0.04em",
               }}>
                 RELEVANT
@@ -850,7 +877,7 @@ function GradedReturnSimulation({ data }) {
         <div style={{ background: "#fafaf6", padding: "20px 28px 16px", borderBottom: "1px solid #e8e5df", position: "relative" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 10, gap: 12 }}>
             <div>
-              <div style={{ fontSize: 10, color: "#8a8577", fontFamily: SANS, letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 4 }}>
+              <div style={{ fontSize: 11, color: "#6b6658", fontFamily: SANS, letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 4 }}>
                 {data.courseLabel}
               </div>
               <div style={{ fontSize: 15, fontWeight: 700, color: "#2a2a2a", fontFamily: SERIF }}>
@@ -869,10 +896,10 @@ function GradedReturnSimulation({ data }) {
         </div>
 
         {preview.length > 0 && (
-          <div style={{ padding: "20px 28px", background: "white", color: "#4a4a4a", fontFamily: SERIF, fontSize: 12, lineHeight: 1.7, opacity: 0.45 }} aria-hidden="true">
+          <div style={{ padding: "20px 28px", background: "white", color: "#6a6a6a", fontFamily: SERIF, fontSize: 13, lineHeight: 1.7 }}>
             {preview.map((s, i) => (
               <React.Fragment key={i}>
-                <div style={{ fontWeight: 700, fontSize: 13, marginBottom: 8, color: "#2a2a2a" }}>{s.heading}</div>
+                <div style={{ fontWeight: 700, fontSize: 13, marginBottom: 8, color: "#4a4a4a" }}>{s.heading}</div>
                 <p style={{ margin: i === preview.length - 1 ? 0 : "0 0 12px" }}>{s.text}</p>
               </React.Fragment>
             ))}
@@ -969,7 +996,7 @@ function EmailInboxSimulation({ data }) {
               fontSize: 12,
               fontFamily: SANS,
               fontWeight: 600,
-              color: openEmail === "sent" ? COLORS.csuGreen : "#6e7a87",
+              color: openEmail === "sent" ? COLORS.csuGreen : "#5b6570",
               cursor: "pointer",
             }}
           >
@@ -986,7 +1013,7 @@ function EmailInboxSimulation({ data }) {
               fontSize: 12,
               fontFamily: SANS,
               fontWeight: 600,
-              color: openEmail === "incoming" ? COLORS.csuGreen : "#6e7a87",
+              color: openEmail === "incoming" ? COLORS.csuGreen : "#5b6570",
               cursor: "pointer",
             }}
           >
@@ -1078,11 +1105,11 @@ function EmailBody({ email, formal, direction }) {
           <div style={{ fontSize: 13, fontWeight: 600, color: "#1a2a36" }}>
             {addressLabel}: {addressName}
           </div>
-          <div style={{ fontSize: 11, color: "#6e7a87" }}>
+          <div style={{ fontSize: 11, color: "#5b6570" }}>
             {addressEmail}
           </div>
         </div>
-        <div style={{ fontSize: 11, color: "#6e7a87", flexShrink: 0 }}>
+        <div style={{ fontSize: 11, color: "#5b6570", flexShrink: 0 }}>
           {email.time}
         </div>
       </div>
@@ -1200,6 +1227,37 @@ function PageWrapper({ children }) {
   );
 }
 
+const trailDescriptions = () => ({
+  open: cfg("trailMap.open", "Use AI to learn and explore concepts. Always okay."),
+  caution: cfg("trailMap.caution", "Check with your instructor before using AI on graded work. Every course is different."),
+  closed: cfg("trailMap.closed", "Submitting AI-generated work as your own or hiding your AI use. Always academic misconduct."),
+});
+
+// The three trail signs, styled like the Trail Map pop-up.
+function TrailSignList() {
+  const descriptions = trailDescriptions();
+  return (
+    <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
+      {Object.entries(trailLabels).map(([key, info]) => (
+        <li
+          key={key}
+          style={{
+            display: "flex", gap: 12, marginBottom: 12, padding: "14px 16px",
+            background: key === "open" ? "#f0f8f2" : key === "caution" ? "#fdf8ec" : "#f5f1ec",
+            borderRadius: 8, borderLeft: `4px solid ${info.color}`,
+          }}
+        >
+          <span style={{ fontSize: 18, flexShrink: 0 }} aria-hidden="true">{info.icon}</span>
+          <div>
+            <div style={{ fontWeight: 700, color: info.color, fontSize: 14, marginBottom: 4, fontFamily: SANS }}>{info.label}</div>
+            <div style={{ fontSize: 13, color: COLORS.textSecondary, lineHeight: 1.5, fontFamily: SANS }}>{descriptions[key]}</div>
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function GuideLink({ style }) {
   const url = cfg("guideLink.url", "");
   if (!url) return null;
@@ -1223,11 +1281,6 @@ function TrailMapOverlay({ onClose }) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
-  const descriptions = {
-    open: cfg("trailMap.open", "Use AI to learn and explore concepts. Always okay."),
-    caution: cfg("trailMap.caution", "Check with your instructor before using AI on graded work. Every course is different."),
-    closed: cfg("trailMap.closed", "Submitting AI-generated work as your own or hiding your AI use. Always academic misconduct."),
-  };
   return (
     <div
       style={{
@@ -1251,22 +1304,7 @@ function TrailMapOverlay({ onClose }) {
         <p style={{ fontSize: 14, color: COLORS.textSecondary, margin: "0 0 20px", fontFamily: SANS, lineHeight: 1.5 }}>
           {cfg("trailMap.intro", "CSU's framework for navigating AI has two core principles: know your instructor's expectations, and be transparent about how you use AI.")}
         </p>
-        {Object.entries(trailLabels).map(([key, info]) => (
-          <div
-            key={key}
-            style={{
-              display: "flex", gap: 12, marginBottom: 16, padding: "14px 16px",
-              background: key === "open" ? "#f0f8f2" : key === "caution" ? "#fdf8ec" : "#f5f1ec",
-              borderRadius: 8, borderLeft: `4px solid ${info.color}`,
-            }}
-          >
-            <span style={{ fontSize: 18, flexShrink: 0 }} aria-hidden="true">{info.icon}</span>
-            <div>
-              <div style={{ fontWeight: 700, color: info.color, fontSize: 14, marginBottom: 4, fontFamily: SANS }}>{info.label}</div>
-              <div style={{ fontSize: 13, color: COLORS.textSecondary, lineHeight: 1.5, fontFamily: SANS }}>{descriptions[key]}</div>
-            </div>
-          </div>
-        ))}
+        <TrailSignList />
         <GuideLink style={{ display: "block", textAlign: "center", color: COLORS.csuGreen, fontSize: 13, marginTop: 8, fontFamily: SANS }} />
         <button
           ref={closeRef}
@@ -1476,6 +1514,18 @@ function ScenarioRenderer({
   // we show a "Continue" gate or just reveal the transition text
   // and then the choices.
   const [simAdvanced, setSimAdvanced] = useState(false);
+  const sceneHeadingRef = useRef(null);
+  const reflectionRef = useRef(null);
+
+  // Move keyboard and screen-reader focus to the new scene's heading.
+  useEffect(() => {
+    if (sceneHeadingRef.current) sceneHeadingRef.current.focus({ preventScroll: true });
+  }, [node.id]);
+
+  // When the reflection opens, move focus to it (the button that opened it goes away).
+  useEffect(() => {
+    if (showReflection && reflectionRef.current) reflectionRef.current.focus({ preventScroll: true });
+  }, [showReflection]);
 
   useEffect(() => {
     setSimAdvanced(false);
@@ -1510,18 +1560,19 @@ function ScenarioRenderer({
           transition: "opacity 0.4s ease, transform 0.4s ease",
         }}
       >
-        {/* Scene label */}
-        <div style={{
+        {/* Scene label (the page's main heading, focused on each new scene) */}
+        <h1 ref={sceneHeadingRef} tabIndex={-1} style={{
           fontSize: 12,
           fontWeight: 700,
           letterSpacing: "0.1em",
           textTransform: "uppercase",
           color: COLORS.csuGreen,
-          marginBottom: 12,
+          margin: "0 0 12px",
           fontFamily: SANS,
+          outline: "none",
         }}>
-          {node.scene}
-        </div>
+          {node.scene || "Scene"}{node.ending ? <span style={srOnly}> (ending)</span> : null}
+        </h1>
 
         {/* Context note callout - neutral scene-setting, shown when present */}
         {node.contextNote && (
@@ -1774,17 +1825,18 @@ function ScenarioRenderer({
             marginBottom: 24,
             boxShadow: "0 2px 8px rgba(0,0,0,0.04)",
           }}>
-            <div style={{
+            <h2 ref={reflectionRef} tabIndex={-1} style={{
               fontSize: 12,
               fontWeight: 700,
               letterSpacing: "0.08em",
               textTransform: "uppercase",
               color: COLORS.csuGreen,
-              marginBottom: 12,
+              margin: "0 0 12px",
               fontFamily: SANS,
+              outline: "none",
             }}>
               Reflection
-            </div>
+            </h2>
             <div style={{ fontSize: 15, lineHeight: 1.75, color: COLORS.textSecondary }}>
               {node.reflection.split("\n\n").map((para, i) => (
                 <p key={i} style={{ margin: "0 0 14px" }}>{para}</p>
@@ -2030,6 +2082,24 @@ function LandingPage({ onStart, completedCount, onStartOver, onGoToFinish }) {
           </div>
         )}
 
+        {L.showTrailMap !== false && (
+          <section aria-labelledby="trailmap-intro" style={{
+            background: "white", borderRadius: 12, border: `1px solid ${COLORS.borderLight}`,
+            padding: "28px 28px 18px", marginBottom: 32, boxShadow: "0 2px 8px rgba(0,0,0,0.04)",
+          }}>
+            <h2 id="trailmap-intro" style={{ ...sectionLabel, margin: "0 0 6px" }}>{cfg("trailMap.landingEyebrow", "Before You Begin")}</h2>
+            <div style={{ fontSize: 20, fontWeight: 700, color: COLORS.csuGreen, margin: "0 0 12px" }}>{cfg("trailMap.landingHeading", "The Trail Map")}</div>
+            <div style={{ fontSize: 15, lineHeight: 1.7, color: COLORS.textSecondary, marginBottom: 18 }}>
+              <Paras text={cfg("trailMap.landingIntro", "This module uses NavigateAI, the Academic Integrity Program's trail map for using AI in your courses. It rests on two principles: know your instructor's expectations, and be transparent about how you use AI. Every use of AI falls on one of three trails.")} pStyle={{ margin: "0 0 10px" }} lastStyle={{ margin: 0 }} />
+            </div>
+            <TrailSignList />
+            <div style={{ fontSize: 14, lineHeight: 1.6, color: COLORS.textSecondary, fontFamily: SANS, margin: "6px 0 10px" }}>
+              {cfg("trailMap.landingNote", "As you make choices, trail signs will show you where each decision falls. You can open the Trail Map from the top of the screen at any time.")}
+            </div>
+            <GuideLink style={{ display: "inline-block", color: COLORS.csuGreen, fontSize: 14, fontFamily: SANS, fontWeight: 600, padding: "6px 0" }} />
+          </section>
+        )}
+
         {L.howItWorks && (
           <div style={{
             background: "#f0f8f2", borderRadius: 12, border: `1px solid ${COLORS.trailOpen}33`,
@@ -2227,10 +2297,10 @@ function CompletionPage({ completedRuns, totalTimeMs, onTryAgain }) {
                   The completion form isn't connected yet. {dest !== "default" ? `(No form is set up for "${dest}" in config.yaml.) ` : ""}If you're a student, please contact the person who assigned this module.
                 </div>
               ))}
-            {showReceiptSteps && step(2, "Save your receipt",
-              <>Before you select <strong>Submit</strong>, check the box to <strong>send yourself an email receipt</strong>. After you submit, you can also select the <strong>…</strong> menu at the top right of the confirmation page to <strong>print or save a PDF</strong> of your responses.</>)}
+            {showReceiptSteps && step(2, "Get your receipt",
+              <>Before you select <strong>Submit</strong>, check the box to <strong>send yourself an email receipt</strong>. The receipt goes to your CSU email and confirms that you completed the form.</>)}
             {showReceiptSteps && step(3, "Turn it in on Canvas",
-              <>If your instructor assigned this module, upload the PDF (or a screenshot of the receipt email) to their Canvas assignment. Your receipt shows all of your answers, so your instructor will see your reflections too.</>)}
+              <>If your instructor assigned this module, upload the receipt email (as a PDF or a screenshot) to their Canvas assignment. That's your proof of completion.</>)}
           </ol>
         </div>
 
