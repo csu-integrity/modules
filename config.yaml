@@ -35,6 +35,12 @@ forms:
 # TRAIL MAP (the pop-up students open from the "Trail Map" button)
 # ------------------------------------------------------------
 trailMap:
+  # Welcome-page "Before You Begin" section
+  landingEyebrow: Before You Begin
+  landingHeading: The Trail Map
+  landingIntro: "This module uses NavigateAI, the Academic Integrity Program's trail map for using AI in your courses. It rests on two principles: know your instructor's expectations, and be transparent about how you use AI. Every use of AI falls on one of three trails."
+  landingNote: As you make choices, trail signs will show you where each decision falls. You can open the Trail Map from the top of the screen at any time.
+  # Trail Map pop-up and trail sign descriptions
   intro: "CSU's framework for navigating AI has two core principles: know your instructor's expectations, and be transparent about how you use AI."
   open: Use AI to learn and explore concepts. Always okay.
   caution: Check with your instructor before using AI on graded work. Every course is different.
