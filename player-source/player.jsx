@@ -127,7 +127,7 @@ function MountainStrip({ timeOfDay }) {
   const nearRidge = timeOfDay === "night" ? "#0c1626" : "#2d4736";
 
   return (
-    <svg viewBox="0 0 680 100" preserveAspectRatio="none" style={{ display: "block", width: "100%", height: 90 }}>
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 680 100" preserveAspectRatio="none" style={{ display: "block", width: "100%", height: 90 }}>
       {/* Sky gradient */}
       <defs>
         <linearGradient id={`sky-${timeOfDay}`} x1="0" y1="0" x2="0" y2="1">
@@ -204,7 +204,9 @@ function TrailSign({ trailTag }) {
 
   return (
     <div style={{ display: "inline-block", marginBottom: 16, verticalAlign: "top" }}>
-      <svg width="270" height="82" viewBox="0 0 270 82" style={{ display: "block" }}>
+      <svg role="img" aria-label={`Trail sign: ${info.label}`} focusable="false" width="270" height="82" viewBox="0 0 270 82" style={{ display: "block", maxWidth: "100%", height: "auto" }}>
+        <title>{`Trail sign: ${info.label}`}</title>
+        <g aria-hidden="true">
         {/* Post */}
         <rect x="22" y="58" width="7" height="24" fill={COLORS.signPost} />
         <rect x="241" y="58" width="7" height="24" fill={COLORS.signPost} />
@@ -224,6 +226,7 @@ function TrailSign({ trailTag }) {
         <text x="62" y="50" fontSize="14" fontWeight="700" fill="#ffffff" fontFamily={SANS} letterSpacing="0.02em">
           {info.label.toUpperCase()}
         </text>
+        </g>
       </svg>
     </div>
   );
@@ -235,7 +238,7 @@ function TrailSign({ trailTag }) {
 function TrailForkIcon({ size = 18, color }) {
   const c = color || COLORS.csuGreen;
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" style={{ display: "inline-block", verticalAlign: "middle" }}>
+    <svg aria-hidden="true" focusable="false" width={size} height={size} viewBox="0 0 24 24" style={{ display: "inline-block", verticalAlign: "middle" }}>
       <path d="M 12,22 L 12,14 L 5,7 M 12,14 L 19,7" stroke={c} strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
       <circle cx="5" cy="7" r="1.8" fill={c} />
       <circle cx="19" cy="7" r="1.8" fill={c} />
@@ -257,6 +260,15 @@ function AIChatSimulation({ data, onComplete }) {
   const [streaming, setStreaming] = useState(!reduced);
   const [showCursor, setShowCursor] = useState(!reduced);
   const doneRef = useRef(false);
+  const responseRef = useRef(null);
+  const skipRef = useRef(null);
+  const assistant = data.assistantName || "ChatGPT";
+
+  // If the student was on the Skip button when the answer finished, it goes away,
+  // so move their focus to the answer instead of losing it.
+  const focusResponse = () => {
+    setTimeout(() => { if (responseRef.current) responseRef.current.focus({ preventScroll: false }); }, 0);
+  };
 
   useEffect(() => {
     if (reduced) {
@@ -273,6 +285,7 @@ function AIChatSimulation({ data, onComplete }) {
       if (cancelled || doneRef.current) return;
       if (i >= full.length) {
         doneRef.current = true;
+        if (skipRef.current && document.activeElement === skipRef.current) focusResponse();
         setStreaming(false);
         setShowCursor(false);
         if (onComplete) onComplete();
@@ -304,6 +317,7 @@ function AIChatSimulation({ data, onComplete }) {
   const handleSkip = () => {
     if (doneRef.current) return;
     doneRef.current = true;
+    focusResponse();
     setStreamedText(data.aiResponse);
     setStreaming(false);
     setShowCursor(false);
@@ -337,7 +351,7 @@ function AIChatSimulation({ data, onComplete }) {
       </div>
 
       {/* Messages */}
-      <div style={{ padding: "20px 18px", maxHeight: 520, overflowY: "auto" }}>
+      <div role="region" aria-label={`Chat with ${assistant}`} tabIndex={0} style={{ padding: "20px 18px", maxHeight: 520, overflowY: "auto" }}>
         {/* User prompt bubble */}
         <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 18 }}>
           <div style={{
@@ -351,6 +365,7 @@ function AIChatSimulation({ data, onComplete }) {
             fontFamily: SANS,
             whiteSpace: "pre-wrap",
           }}>
+            <span style={srOnly}>You asked: </span>
             {data.userPrompt}
           </div>
         </div>
@@ -370,10 +385,10 @@ function AIChatSimulation({ data, onComplete }) {
             color: "white",
             fontWeight: 700,
             fontFamily: SANS,
-          }}>
+          }} aria-hidden="true">
             ✦
           </div>
-          <div style={{
+          <div ref={responseRef} tabIndex={-1} aria-busy={streaming} style={{
             color: "#ececec",
             fontSize: 14,
             lineHeight: 1.65,
@@ -381,9 +396,10 @@ function AIChatSimulation({ data, onComplete }) {
             whiteSpace: "pre-wrap",
             flex: 1,
             paddingTop: 2,
+            outline: "none",
           }}>
-            <span style={srOnly}>{(data.assistantName || "ChatGPT") + " responds: " + data.aiResponse}</span>
-            <span aria-hidden="true">{streamedText}</span>
+            <span style={srOnly}>{assistant} responds: </span>
+            {streamedText}
             {streaming && (
               <span style={{
                 display: "inline-block",
@@ -401,7 +417,7 @@ function AIChatSimulation({ data, onComplete }) {
         {/* Skip link during streaming */}
         {streaming && (
           <div style={{ textAlign: "right", marginTop: 16 }}>
-            <button onClick={handleSkip} style={{
+            <button ref={skipRef} onClick={handleSkip} style={{
               background: "transparent",
               border: "none",
               color: "#b4b4b4",
@@ -1329,7 +1345,7 @@ function TrailMapOverlay({ onClose }) {
 // ============================================================
 function LandingMountainScene() {
   return (
-    <svg viewBox="0 0 680 280" preserveAspectRatio="xMidYMid slice" style={{ display: "block", width: "100%", height: 260 }}>
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 680 280" preserveAspectRatio="xMidYMid slice" style={{ display: "block", width: "100%", height: 260 }}>
       <defs>
         <linearGradient id="landingSky" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#a8cfe6" />
@@ -1431,7 +1447,7 @@ function LandingMountainScene() {
 // ============================================================
 function WrapUpPanorama() {
   return (
-    <svg viewBox="0 0 680 140" preserveAspectRatio="xMidYMid slice" style={{ display: "block", width: "100%", height: 130 }}>
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 680 140" preserveAspectRatio="xMidYMid slice" style={{ display: "block", width: "100%", height: 130 }}>
       <defs>
         <linearGradient id="vantageSky" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#e8dcb4" />
